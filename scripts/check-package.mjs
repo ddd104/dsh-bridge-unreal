@@ -17,6 +17,21 @@ const packed = spawnSync(process.execPath, [npmCli, 'pack', '--dry-run', '--igno
 if (packed.error) throw packed.error;
 assert.equal(packed.status, 0, packed.stderr);
 const files = JSON.parse(packed.stdout)[0].files.map(file => file.path);
+// GitHub installs fetch the repository archive before npm's files filter can run.
+// Use HEAD for tracked content but exercise local edits to .gitattributes as well.
+const archiveLimit = 5 * 1024 * 1024;
+const archive = spawnSync('git', ['archive', '--format=tar.gz', '--worktree-attributes', 'HEAD'], {
+  cwd: root, maxBuffer: archiveLimit,
+});
+assert.notEqual(archive.error?.code, 'ENOBUFS', 'GitHub archive exceeds 5 MiB. Check .gitattributes for large files.');
+if (archive.error) throw archive.error;
+assert.equal(archive.status, 0, archive.stderr.toString());
+const listing = spawnSync('tar', ['-tzf', '-'], {cwd: root, input: archive.stdout, encoding: 'utf8'});
+if (listing.error) throw listing.error;
+assert.equal(listing.status, 0, listing.stderr);
+const archivedFiles = listing.stdout.split(/\r?\n/).filter(path => path && !path.endsWith('/'));
+assert.deepEqual(archivedFiles.sort(), [...files].sort(), 'GitHub archive must match npm pack. Check .gitattributes and tracked files.');
+console.log(`GitHub archive verified: ${archivedFiles.length} files, ${archive.stdout.length} bytes compressed.`);
 const entries = [manifest.main, ...Object.values(manifest.exports), manifest.dsh.bundle.patch].map(path => path.replace(/^\.\//, ''));
 // Workers are loaded by URL at runtime and are not public package exports.
 entries.push('lib/knowledge-worker.js', 'lib/embedding-worker.js');

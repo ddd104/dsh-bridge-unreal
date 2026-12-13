@@ -2,7 +2,7 @@
 
 DeepSeek Harness（DSH）的 Unreal Editor 桥接插件。每个对话可以独立绑定本机 UE 编辑器，显示手动添加的候选资产和独立的 Actor、组件实时选区，并使用蓝图、材质、DataTable、MCP、项目知识、运行快照和图像分析工具。
 
-本仓库提供 **DSH 0.6.10** 插件安装入口，适配 DSH **0.2.1-rc.2**。UE 工程侧使用 [DSHUnrealBridge 0.5.5 插件](./unreal/DSHUnrealBridge)，导入项目后需编译并启用。
+本仓库提供 **DSH 0.6.10** 插件安装入口，适配 DSH **0.2.1-rc.2**。UE 工程侧使用 [DSHUnrealBridge 0.5.5 插件](https://github.com/ddd104/dsh-bridge-unreal/releases/tag/ue-v0.5.5)，导入项目后需编译并启用。
 
 本文中的 `./` 表示本仓库根目录，命令默认在该目录执行。UE 工程内的路径以 `.uproject` 所在目录为基准；插件内部路径会单独说明。
 
@@ -28,7 +28,7 @@ DeepSeek Harness（DSH）的 Unreal Editor 桥接插件。每个对话可以独�
 
 ### 从 GitHub 安装
 
-此方式在本仓库代码推送到 GitHub 后可用。若当前只有本地副本，使用下方“从本地目录安装”。
+GitHub 的默认分支归档只包含预编译的 DSH 插件和说明文件，压缩后约 3 MB。首次安装还需下载缺少的 npm 依赖。UE 插件和它自带的 Node 运行时在第二步单独安装。
 
 打开 **插件 → 添加插件**，在“包名、GitHub 仓库地址或本地目录路径”输入框中粘贴：
 
@@ -44,25 +44,26 @@ https://github.com/ddd104/dsh-bridge-unreal
 github:ddd104/dsh-bridge-unreal
 ```
 
-### 从本地目录安装
+### GitHub 安装慢时，改用本地目录
 
-本地安装使用包含 `package.json` 的仓库根目录，相对位置为：
+1. 用浏览器[下载 DSH 插件 ZIP](https://codeload.github.com/ddd104/dsh-bridge-unreal/zip/refs/heads/main)，解压到固定目录。已有完整仓库的用户可直接使用仓库根目录。
+2. 若 DSH 还有正在运行的安装任务，先取消并等待任务结束。
+3. 在 **插件 → 添加插件** 中粘贴包含 `package.json`、`cordis.patch.yml` 和 `lib` 的文件夹绝对路径，点击安装并启用。无需执行脚本或编译。
 
-```text
-./
-```
+也可以直接在安装框中填写本地 `.tgz` 文件的绝对路径。开发者可在完整仓库运行 `npm run package:dsh` 生成 `./dist/dsh/dsh-unreal-bridge-0.6.10.tgz`。
 
-在同一“添加插件”输入框中填入该目录的实际完整路径，点击安装并启用插件。安装位置应指向仓库根目录，不是 `./src/`、`./lib/` 或 UE 工程的插件目录。
-
-也可以用 `npm run package:dsh` 在本地生成安装包，再将 `./dist/dsh/dsh-unreal-bridge-0.6.10.tgz` 的实际完整路径填入安装框。安装包不随 Git 仓库分发，详见[发行说明](./docs/dsh-release.md)。
-
-仓库根目录已经包含插件声明、`./cordis.patch.yml` 和编译好的 `./lib/index.js`、`./lib/client.js`、`./lib/remote.js`。安装用户无需运行 npm、编译源代码或执行批处理；下载依赖仍需要网络。仓库地址安装使用远端提交，因此本地修改必须先推送到 GitHub 才能被其他机器下载。
-
-“中国大陆镜像源”控制依赖下载与 DSH 提供的 GitHub 镜像流程；GitHub 下载失败时按 DSH 的连接提示选择镜像或切换网络。插件本身不设置系统代理或改写镜像地址。
+如果 pnpm 检查 GitHub 连接时超时，或回退到完整 Git 克隆，归档体积缩小也无法加快这一步。可按 DSH 的连接提示选择镜像，或使用上面的本地安装方式。
 
 仓库名是 `dsh-bridge-unreal`，**插件包名和运行时标识仍为 `dsh-unreal-bridge`**，以便沿用旧版设置及通信标识。这不是 npm 包名变更，也不要求同时启用两份插件。若旧版本来自本地安装包，按 DSH 界面提示先卸载旧包，再安装本仓库；升级前可备份 DSH 配置。
 
 ### 从源码同时安装 DSH 和 UE 插件
+
+GitHub 的 **Download ZIP** 和自动生成的 **Source code** 归档使用同一套精简规则。需要开发源码、`install-dsh.bat` 或 `unreal/` 目录时，请克隆完整仓库。
+
+```powershell
+git clone --depth 1 https://github.com/ddd104/dsh-bridge-unreal.git
+Set-Location dsh-bridge-unreal
+```
 
 已有完整仓库、Node.js 和 npm 时，可在 Windows 上一次安装两端。先启动过一次 DSH Desktop，随后完全退出 DSH 并关闭目标 UE 工程。在仓库根目录执行以下命令，将示例路径换成自己的 UE 5.8 项目路径。
 
@@ -70,7 +71,7 @@ github:ddd104/dsh-bridge-unreal
 .\install-dsh.bat "D:\UnrealProjects\MyGame\MyGame.uproject"
 ```
 
-脚本构建并安装本地 DSH 包，将本仓库的 UE 插件源码、运行时和知识工具放进指定工程。无需下载 GitHub 的 UE 压缩包。完成后按下方第 4、5 项编译并启用 UE 插件，再重新打开 DSH。省略项目参数时只安装 DSH 端。升级、旧知识插件迁移和联合卸载见[源码安装说明](./docs/dsh-release.md#从源码安装和卸载两端)。
+脚本构建并安装本地 DSH 包，将完整仓库中的 UE 插件源码、运行时和知识工具放进指定工程。无需下载 GitHub 的 UE 压缩包。完成后按下方第 4、5 项编译并启用 UE 插件，再重新打开 DSH。省略项目参数时只安装 DSH 端。
 
 ## 第二步：将 DSHUnrealBridge 导入 UE 5.8 项目
 
@@ -80,7 +81,7 @@ github:ddd104/dsh-bridge-unreal
 
 关闭目标项目的 Unreal Editor，在 **设置 → Unreal Bridge → UE 插件安装** 中选择项目目录或填写 `.uproject` 的绝对路径。检查工程后点击 **下载并安装到此项目**。安装器校验 ZIP 的大小和 SHA256，同一缓存可用于多个项目。更新时将旧插件备份到工程的 `Saved/DSHUnrealBridgeBackups/`，并保留知识配置与缓存。
 
-安装器从[本仓库的 UE 0.5.5 公开发行页](https://github.com/ddd104/dsh-bridge-unreal/releases/tag/ue-v0.5.5)下载源码包，无需 GitHub 登录或令牌。若网络受限，可从发行页手动下载 `DSHUnrealBridge-0.5.5-Win64-source.zip`，将其中的 `DSHUnrealBridge` 文件夹解压到工程的 `Plugins/` 下。安装后仍需使用 UE 5.8 编译插件，纯蓝图工程也需要完成这一步。详见[发行说明](./docs/dsh-release.md)。
+安装器从[本仓库的 UE 0.5.5 公开发行页](https://github.com/ddd104/dsh-bridge-unreal/releases/tag/ue-v0.5.5)下载源码包，无需 GitHub 登录或令牌。也可手动下载 [DSHUnrealBridge-0.5.5-Win64-source.zip](https://github.com/ddd104/dsh-bridge-unreal/releases/download/ue-v0.5.5/DSHUnrealBridge-0.5.5-Win64-source.zip)，将其中的 `DSHUnrealBridge` 文件夹解压到工程的 `Plugins/` 下。安装后仍需使用 UE 5.8 编译插件，纯蓝图工程也需要完成这一步。
 
 Windows 下，公开下载沿用系统为 GitHub 和下载节点配置的 HTTP 或 HTTPS 代理。已启用 Node 环境代理时优先沿用该配置。安装器不会修改系统代理或其他插件的网络设置。
 
@@ -88,7 +89,7 @@ Windows 下，公开下载沿用系统为 GitHub 和下载节点配置的 HTTP �
 
 1. 确认目标项目使用 **UE 5.8**，然后关闭该项目的 Unreal Editor。
 2. 在 `.uproject` 文件所在的项目根目录创建 `Plugins` 文件夹；已存在时直接使用。
-3. 将本仓库 `./unreal/DSHUnrealBridge/` **整个文件夹**复制到项目的 `Plugins` 下，确保插件描述文件位于 `Plugins/DSHUnrealBridge/DSHUnrealBridge.uplugin`。不要只复制 `.uplugin` 文件，也不要将插件放进 `Content` 或通过内容浏览器导入。
+3. 若已通过 DSH 设置或 UE 发行包安装，直接检查插件路径。若从完整仓库手动导入，将 `./unreal/DSHUnrealBridge/` **整个文件夹**复制到项目的 `Plugins` 下，确保插件描述文件位于 `Plugins/DSHUnrealBridge/DSHUnrealBridge.uplugin`。
 4. 使用 **UE 5.8** 和对应的 C++ 构建环境编译项目的 Editor 目标，再打开项目。如果提示模块缺失或需要重新编译，先完成编译；不能使用其他 UE 版本的插件 DLL。
 5. 在 UE 的 **编辑 → 插件（Edit → Plugins）** 中搜索并启用 **DSH Unreal Bridge**。插件声明依赖 `ModelContextProtocol`、`ToolsetRegistry`，并为 Editor 目标启用 `EditorToolset` 与 `SlateInspectorToolset`，提供核心蓝图、材质及 Slate 工具。其他领域按需启用相应工具集，完整目录取决于工程实际配置。按 UE 提示重启编辑器。
 
@@ -221,7 +222,7 @@ DataTable 原生逐行写入、新增、改名、删除、复制、清空及嵌�
 
 | 现象 | 排查顺序 |
 | --- | --- |
-| GitHub 地址安装失败 | 确认代码已推送且仓库可访问；按 DSH 提示选择镜像或检查网络。本地尚未发布时按“从本地目录安装”操作 |
+| GitHub 地址安装慢或失败 | 按 DSH 提示选择镜像，或下载第一步的 DSH 插件 ZIP，解压后从本地目录安装 |
 | 安装成功但没有面板 | 确认插件已启用、DSH 为适配版本；完整退出 DSH（包括托盘）后重开，并打开一个对话 |
 | 面板没有在线 UE | 确认 UE 插件编译并加载成功、两端运行于同一用户、没有另一份桥接进程占用端口；查看 DSH 和 UE 的错误日志 |
 | 候选资产或实时对象不对 | 检查当前对话绑定的工程；资产需右键“添加到 DSH”，Actor/组件需重新选择，再核对面板中的对象路径 |
