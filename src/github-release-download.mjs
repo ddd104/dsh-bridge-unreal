@@ -1,4 +1,40 @@
 import {execFile} from 'node:child_process';
+import {Agent,get} from 'node:https';
+import {Readable} from 'node:stream';
+import {promisify} from 'node:util';
+
+const run=promisify(execFile);
+
+// Resolve each approved origin separately so Windows can apply its bypass list.
+// Signed CDN paths and query parameters never enter the PowerShell command.
+async function systemProxy(origin,signal){
+  const script=`$u=[uri]$env:DSH_DOWNLOAD_ORIGIN; $p=[Net.WebRequest]::GetSystemWebProxy().GetProxy($u); if ($p -and $p -ne $u) { $p.GetLeftPart([UriPartial]::Authority) }`;
+  try{
+    const {stdout}=await run('powershell.exe',['-NoProfile','-NonInteractive','-Command',script],{
+      windowsHide:true,timeout:5000,signal,env:{...process.env,DSH_DOWNLOAD_ORIGIN:origin},
+    });
+    if(!stdout.trim())return null;
+    const proxy=new URL(stdout.trim());
+    if(['http:','https:'].includes(proxy.protocol)&&!proxy.username&&!proxy.password)return proxy.origin;
+  }catch{signal?.throwIfAborted();}
+  return null;
+}
+
+// Use an isolated agent for this download. Leave the DSH process and other plugins alone.
+export async function publicReleaseRequest(url,options,{resolveProxy=systemProxy,request=get}={}){
+  const proxy=await resolveProxy(new URL(url).origin,options.signal);
+  options.signal?.throwIfAborted();
+  if(!proxy)return fetch(url,options);
+  const agent=new Agent({keepAlive:false,proxyEnv:{HTTPS_PROXY:proxy}});
+  const res=await new Promise((resolve,reject)=>{
+    request(url,{agent,headers:options.headers,signal:options.signal},resolve).once('error',reject);
+  });
+  // Redirects are checked by follow() before a new request is made.
+  if(res.statusCode!==200)res.destroy();
+  const headers=new Headers();
+  for(const key of ['location','content-length'])if(res.headers[key])headers.set(key,res.headers[key]);
+  return new Response(res.statusCode===200?Readable.toWeb(res):null,{status:res.statusCode,headers});
+}
 
 /** Git's credential helper is the existing GitHub login. Never return it over an RPC. */
 export async function githubCredential(){
@@ -25,7 +61,9 @@ async function follow(fetchImpl,url,signal,token){
 }
 
 export async function fetchReleaseArchive(release,{fetchImpl=globalThis.fetch,signal,getCredential=githubCredential}={}){
-  const response=await follow(fetchImpl,release.url,signal);
+  const useSystemProxy=release.visibility==='public'&&process.platform==='win32'&&fetchImpl===globalThis.fetch
+    &&process.env.NODE_USE_ENV_PROXY!=='1'&&!process.execArgv.includes('--use-env-proxy');
+  const response=await follow(useSystemProxy?publicReleaseRequest:fetchImpl,release.url,signal);
   // A missing public asset must never prompt for credentials or query a private repository.
   if(release.visibility==='public'||![401,403,404].includes(response.status))return response;
   await response.body?.cancel();signal?.throwIfAborted();

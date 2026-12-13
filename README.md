@@ -82,6 +82,8 @@ github:ddd104/dsh-bridge-unreal
 
 安装器从[本仓库的 UE 0.5.5 公开发行页](https://github.com/ddd104/dsh-bridge-unreal/releases/tag/ue-v0.5.5)下载源码包，无需 GitHub 登录或令牌。若网络受限，可从发行页手动下载 `DSHUnrealBridge-0.5.5-Win64-source.zip`，将其中的 `DSHUnrealBridge` 文件夹解压到工程的 `Plugins/` 下。安装后仍需使用 UE 5.8 编译插件，纯蓝图工程也需要完成这一步。详见[发行说明](./docs/dsh-release.md)。
 
+Windows 下，公开下载沿用系统为 GitHub 和下载节点配置的 HTTP 或 HTTPS 代理。已启用 Node 环境代理时优先沿用该配置。安装器不会修改系统代理或其他插件的网络设置。
+
 ### 导入、编译与启用
 
 1. 确认目标项目使用 **UE 5.8**，然后关闭该项目的 Unreal Editor。
