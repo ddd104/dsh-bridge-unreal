@@ -83,7 +83,7 @@ DSH 发布命令为 `npm run package:dsh`，产物在 `dist/dsh/`，包含 tgz �
 node scripts/knowledge-m5-e2e.mjs '<引擎根目录，包含 Engine/>' '<UAT 打包插件目录>'
 ```
 
-执行 `./scripts/package-ue-release.ps1 -PackagedPlugin '<UAT 打包插件目录>' -EngineLabel UE5.8.4-Win64` 可检查 DLL/运行时入口、排除诊断工程和 Intermediate，并在 `dist/ue/` 生成包含 `DSHUnrealBridge/` 顶层目录的 ZIP 与 SHA256。应使用与实际编译引擎匹配的标签；标签本身不验证引擎 ABI。
+执行 `./scripts/package-ue-release.ps1 -PackagedPlugin '<UAT 打包插件目录>' -EngineLabel UE5.8.4-Win64 -IncludeBinaries` 可检查 DLL/运行时入口、排除诊断工程和 Intermediate，并在 `dist/ue/` 生成包含 `DSHUnrealBridge/` 顶层目录的 ZIP 与 SHA256。应使用与实际编译引擎匹配的标签；标签本身不验证引擎 ABI。默认不传 `-IncludeBinaries` 时生成供设置页安装的独立源码 ZIP，详见 [发行说明](dsh-release.md)。
 
 该脚本创建 `.test-state/M5 UE 中文 */` 临时工程，启动并结束自己创建的 UE 进程，输出 `report.json`。解包 Worker 验证将 `DSH_EMBEDDING_TEST_PACKAGE` 指向解包后的 `package`，运行 `node --test test/embedding.test.mjs test/knowledge-retrieval.test.mjs test/knowledge-snapshots.test.mjs`。正式 profile 安装前仍应完整退出 DSH，安装完成后重启加载。
 

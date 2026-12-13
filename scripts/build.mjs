@@ -6,7 +6,7 @@ const outIndex=process.argv.indexOf('--outdir');
 const outdir=outIndex<0?'lib':process.argv[outIndex+1];
 if(!outdir)throw new Error('--outdir requires a path');
 await mkdir(outdir,{recursive:true});
-await build({entryPoints:['src/index.mjs'],outfile:join(outdir,'index.js'),bundle:true,platform:'node',format:'esm',target:'node22',external:['ws','sharp','ajv','@deepseek-ai/dsh-skill-filesystem','@deepseek-ai/schemastery'],sourcemap:!release,minify:release});
+await build({entryPoints:['src/index.mjs'],outfile:join(outdir,'index.js'),bundle:true,platform:'node',format:'esm',target:'node22',external:['ws','sharp','ajv','yauzl','@deepseek-ai/dsh-skill-filesystem','@deepseek-ai/schemastery'],sourcemap:!release,minify:release});
 // Package our own core and document readers; never execute a copy from a user project.
 await build({entryPoints:['src/knowledge-worker.mjs'],outfile:join(outdir,'knowledge-worker.js'),bundle:true,platform:'node',format:'esm',target:'node22',sourcemap:!release,minify:release});
 await build({entryPoints:['src/embedding-worker.mjs'],outfile:join(outdir,'embedding-worker.js'),bundle:true,platform:'node',format:'esm',target:'node22',sourcemap:!release,minify:release});

@@ -1,6 +1,6 @@
 {
   "name": "dsh-unreal-bridge",
-  "version": "0.6.5",
+  "version": "0.6.10",
   "description": "DeepSeek Harness and Unreal Editor session bridge",
   "repository": {
     "type": "git",
@@ -36,6 +36,8 @@
   },
   "scripts": {
     "package:dsh": "node scripts/package-dsh.mjs",
+    "package:ue": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/package-ue-release.ps1",
+    "publish:ue": "node scripts/publish-ue-release.mjs",
     "build": "node scripts/build.mjs --release",
     "build:dev": "node scripts/build.mjs --outdir .test-state/lib",
     "test": "node scripts/test.mjs",
@@ -58,6 +60,7 @@
     "ajv": "8.20.0",
     "sharp": "0.35.5",
     "ws": "8.22.0",
+    "yauzl": "3.4.0",
     "zod": "4.4.3"
   },
   "devDependencies": {

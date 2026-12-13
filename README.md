@@ -2,7 +2,7 @@
 
 DeepSeek Harness（DSH）的 Unreal Editor 桥接插件。每个对话可以独立绑定本机 UE 编辑器，显示手动添加的候选资产和独立的 Actor、组件实时选区，并使用蓝图、材质、DataTable、MCP、项目知识、运行快照和图像分析工具。
 
-本仓库提供 **DSH 端插件**安装入口，版本为 **0.6.5**，同步原仓库 0.6.5 的实现，适配 DSH **0.2.1-rc.2**。UE 工程侧需要另外将 [DSHUnrealBridge 0.5.5 插件](./unreal/DSHUnrealBridge)导入项目、编译并启用。
+本仓库提供 **DSH 0.6.10** 插件安装入口，适配 DSH **0.2.1-rc.2**。UE 工程侧使用 [DSHUnrealBridge 0.5.5 插件](./unreal/DSHUnrealBridge)，导入项目后需编译并启用。
 
 本文中的 `./` 表示本仓库根目录，命令默认在该目录执行。UE 工程内的路径以 `.uproject` 所在目录为基准；插件内部路径会单独说明。
 
@@ -54,7 +54,7 @@ github:ddd104/dsh-bridge-unreal
 
 在同一“添加插件”输入框中填入该目录的实际完整路径，点击安装并启用插件。安装位置应指向仓库根目录，不是 `./src/`、`./lib/` 或 UE 工程的插件目录。
 
-也可以使用已生成的 `./dist/dsh/dsh-unreal-bridge-0.6.5.tgz`，将该文件的实际完整路径填入安装框。安装包生成和独立交付方法见[发行说明](./docs/dsh-release.md)。
+也可以用 `npm run package:dsh` 在本地生成安装包，再将 `./dist/dsh/dsh-unreal-bridge-0.6.10.tgz` 的实际完整路径填入安装框。安装包不随 Git 仓库分发，详见[发行说明](./docs/dsh-release.md)。
 
 仓库根目录已经包含插件声明、`./cordis.patch.yml` 和编译好的 `./lib/index.js`、`./lib/client.js`、`./lib/remote.js`。安装用户无需运行 npm、编译源代码或执行批处理；下载依赖仍需要网络。仓库地址安装使用远端提交，因此本地修改必须先推送到 GitHub 才能被其他机器下载。
 
@@ -62,9 +62,25 @@ github:ddd104/dsh-bridge-unreal
 
 仓库名是 `dsh-bridge-unreal`，**插件包名和运行时标识仍为 `dsh-unreal-bridge`**，以便沿用旧版设置及通信标识。这不是 npm 包名变更，也不要求同时启用两份插件。若旧版本来自本地安装包，按 DSH 界面提示先卸载旧包，再安装本仓库；升级前可备份 DSH 配置。
 
+### 从源码同时安装 DSH 和 UE 插件
+
+已有完整仓库、Node.js 和 npm 时，可在 Windows 上一次安装两端。先启动过一次 DSH Desktop，随后完全退出 DSH 并关闭目标 UE 工程。在仓库根目录执行以下命令，将示例路径换成自己的 UE 5.8 项目路径。
+
+```powershell
+.\install-dsh.bat "D:\UnrealProjects\MyGame\MyGame.uproject"
+```
+
+脚本构建并安装本地 DSH 包，将本仓库的 UE 插件源码、运行时和知识工具放进指定工程。无需下载 GitHub 的 UE 压缩包。完成后按下方第 4、5 项编译并启用 UE 插件，再重新打开 DSH。省略项目参数时只安装 DSH 端。升级、旧知识插件迁移和联合卸载见[源码安装说明](./docs/dsh-release.md#从源码安装和卸载两端)。
+
 ## 第二步：将 DSHUnrealBridge 导入 UE 5.8 项目
 
-在 DSH 中安装插件不会自动将 UE 插件装入项目，也不会自动编译 DLL。请手动导入本仓库的 `./unreal/DSHUnrealBridge/`；UE 端源码和构建说明也可在[原仓库](https://github.com/ddd104/dsh-unreal-bridge)查看。已经完成导入、编译和启用的 UE 5.8 项目可跳到下一步。
+已经编译并启用 UE 插件的项目可跳到下一步。新项目可通过 DSH 设置安装，或手动复制本仓库的 UE 插件源码。
+
+### 通过 DSH 设置安装
+
+关闭目标项目的 Unreal Editor，在 **设置 → Unreal Bridge → UE 插件安装** 中选择项目目录或填写 `.uproject` 的绝对路径。检查工程后点击 **下载并安装到此项目**。安装器校验 ZIP 的大小和 SHA256，同一缓存可用于多个项目。更新时将旧插件备份到工程的 `Saved/DSHUnrealBridgeBackups/`，并保留知识配置与缓存。
+
+安装器从[本仓库的 UE 0.5.5 公开发行页](https://github.com/ddd104/dsh-bridge-unreal/releases/tag/ue-v0.5.5)下载源码包，无需 GitHub 登录或令牌。若网络受限，可从发行页手动下载 `DSHUnrealBridge-0.5.5-Win64-source.zip`，将其中的 `DSHUnrealBridge` 文件夹解压到工程的 `Plugins/` 下。安装后仍需使用 UE 5.8 编译插件，纯蓝图工程也需要完成这一步。详见[发行说明](./docs/dsh-release.md)。
 
 ### 导入、编译与启用
 
@@ -106,7 +122,7 @@ MyProject/
 
 原仓库的 `install-dsh.bat` 同时处理旧版 DSH 安装流程；已通过本仓库安装 DSH 端时，可按上面的步骤单独准备 UE 端。
 
-本次两端同步至 DSH 0.6.5 / UE 0.5.5，默认开放当前 UE 注册的全部 MCP 叶子工具，包括脚本执行、Slate 交互和旧 DataTable 写入接口；工具描述增加可用性、只读属性及替代工具建议。新增 21 项精确只读查询，两端共使用 40 项只读名单。源仓库目录快照覆盖 52 个工具集、830 个叶子工具，实际数量以绑定工程为准，详见 [UE MCP 开放审计](./docs/mcp-coverage.md)。
+自 DSH 0.6.5 / UE 0.5.5 起，默认开放当前 UE 注册的全部 MCP 叶子工具，包括脚本执行、Slate 交互和旧 DataTable 写入接口。工具描述提供可用性、只读属性及替代工具建议。两端共使用 40 项只读名单，其中包含该版本新增的 21 项精确只读查询。源仓库目录快照覆盖 52 个工具集、830 个叶子工具，实际数量以绑定工程为准。详见 [UE MCP 开放审计](./docs/mcp-coverage.md)。
 
 DataTable 原生逐行写入、新增、改名、删除、复制、清空及嵌套容器修改继续支持预览、整批校验、失败回滚和撤销/重做，提交后不自动保存；局部修改优先使用这些原生工具。旧 MCP DataTable 写入会经 JSON 重写整表，脚本内部调用和其他通用 MCP 操作不具备原生补丁的逐项预览与统一回滚保证。参数说明见[工具与通信协议](./docs/protocol.md)。
 
@@ -179,6 +195,14 @@ DataTable 原生逐行写入、新增、改名、删除、复制、清空及嵌�
 
 完整工具行为与参数见[工具与通信协议](./docs/protocol.md)。
 
+### 一键生成工程架构与功能归属 Wiki
+
+1. 绑定 UE 工程后，打开 **设置 → Unreal Bridge → 知识库 → AI 生成项目 Wiki**，选择模型和主题，点击 **生成项目 Wiki**。默认模式按模块盘点源码、脚本、配置和资料，生成模块职责、功能归属、协作关系和导航，并报告覆盖范围与缺口。支持独立导出的 UE 会准备已保存资产的快照。
+2. 独立模块最多并行三路。生成时复用现有文档解析器，可以在基础索引和 Embedding 尚未配置时运行。模型调用使用 DSH 中所选模型的配置。取消勾选 **全工程架构与功能归属** 可生成聚焦概览。
+3. 审核差异、引用和缺口后，选择要保存的页面。草稿保存至工程的 `ProjectKnowledge/GeneratedWiki/`。保存前重新校验来源并保护人工修改。成功批次缓存在 `Plugins/DSHUnrealBridge/Cache/Knowledge/<项目身份>/WikiGeneration/v1/`，可跨进程复用。
+4. 后续点击 **更新项目 Wiki**，重新盘点来源，只重算发生变化的模块、依赖这些声明的模块及相关总览。来源和配置一致且缓存有效时，更新无需调用模型。缺失页面可从缓存恢复，移除或改名的模块会生成可审核的停用说明。
+5. 保存后点击 **更新基础索引**，可通过全文检索和原文回读使用新页面。需要语义检索时，再配置并显式更新向量索引。
+
 ## 设置、升级与卸载
 
 在 **DSH 设置 → Unreal Bridge** 或插件行的配置入口调整执行权限、修复次数、任务预算、超时与缓存保留。
@@ -189,6 +213,7 @@ DataTable 原生逐行写入、新增、改名、删除、复制、清空及嵌�
 - 升级 DSH 端时，按 DSH 插件页支持的更新或卸载重装流程操作，完成后重新打开 DSH。本地源码修改需重新构建并重新安装；GitHub 安装读取远端已推送的版本。
 - 新功能如果报告 UE 能力不足，需要另外更新并重新编译 UE 插件，然后重启工程。
 - 停用或卸载 DSH 端在插件页操作。该操作不会移除工程中的 UE 插件或项目资料。
+- 要同时卸载两端，请先关闭目标工程和 DSH，再从仓库根目录执行 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\uninstall.ps1 -Project "D:\UnrealProjects\MyGame\MyGame.uproject"`。UE 插件会移入工程的 `Saved/DSHUnrealBridgeBackups/`。
 
 ## 常见问题
 

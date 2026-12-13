@@ -1,6 +1,7 @@
 import React,{useEffect,useId,useRef,useState} from 'react';
 import {SettingsStyles,settingsColors} from './settings-ui.mjs';
 import {embeddingFailureView} from './embedding-failures.mjs';
+import {WikiPanel} from './wiki-client.mjs';
 const h=React.createElement;
 const active=job=>job&&['queued','scanning','running','publishing'].includes(job.status);
 const labels={queued:'等待处理',scanning:'扫描与构建基础索引',graph:'构建源码图谱',documents:'解析资料',verifying:'核对来源',embedding:'计算向量',verifying_vectors:'验证片段与来源',publishing:'发布索引',complete:'完成',failed:'失败',cancelled:'已取消',interrupted:'已中断'};
@@ -51,6 +52,8 @@ export function EmbeddingPanel({access,draftPending=false,writable=true,configRe
   const feedback=(message,tone='error')=>h('p',{role:tone==='error'?'alert':'status',className:'ub-feedback',style:{color:settingsColors[tone]}},message);
   return h('section',{'aria-label':'知识库与向量索引操作',className:'ub-knowledge ub-stack'},
     h(SettingsStyles),
+    access.wikiGenerate?h(WikiPanel,{project,models:access.wikiModels,generate:access.wikiGenerate,status:access.wikiStatus,
+      cancel:access.wikiCancel,review:access.wikiReview,publish:access.wikiPublish}):null,
     h('section',{className:'ub-card','aria-label':'凭据与连接'},
       h('div',{className:'ub-card-header'},h('div',null,h('h3',null,'凭据与连接'),h('p',{className:'ub-subtitle'},'API Key 独立保存在 DSH 用户侧，不写入工程。')),
         h('span',{className:'ub-badge',role:'status',style:status?.credentialConfigured?{color:settingsColors.success}:undefined},status?.credentialConfigured?'Key 已配置':'Key 未配置')),

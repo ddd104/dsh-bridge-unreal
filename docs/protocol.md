@@ -16,6 +16,10 @@ Remote `unrealBridge.state(agent)`、`bind(agent, editorId)` 与 `unreal_state` 
 
 任务计时仅在官方 `user-questions/request` 已验证问题请求、且同一任务的全部活动工具均处于该等待链时暂停。`tools/execute` 的异步调用上下文保留嵌套和并行工具身份；其他工具开始工作即恢复计时，回答、异常和取消均释放等待。`executionSafety.waitingForUser/pausedMs` 显示等待状态与扣除的时间，`elapsedMs/remaining.timeMs` 排除纯等待区间。已结束或替换轮次的迟到释放不会重启计时器。
 
+Wiki 设置页的 Remote 按会话和 UE 绑定隔离。`wikiModels` 读取 DSH 模型目录。`wikiGenerate` 根据 `modelId`、UUID `requestId`、资料范围及 `mode`（`architecture` 或 `focused`）启动采集和生成，`incremental: true` 在全工程模式只生成变化部分。宿主使用 DSH 原生模型配置。`wikiStatus` 返回进度，`wikiCancel` 取消任务，`wikiReview` 查看草稿，`wikiPublish` 根据 `draftId` 和 `slug` 保存单页并再次校验来源。
+
+UE 安装是独立的全局 Remote。`uePluginStatus` 返回固定版本、缓存及任务状态，`uePluginInspect({projectPath})` 预检 UE 工程并返回 `planId`，`uePluginDownload` 下载并校验源码包，`uePluginInstall({planId})` 启动安装，`uePluginCancel({jobId})` 取消可取消阶段。
+
 ## 模型工具
 
 | 工具 | 参数与用途 |
@@ -34,6 +38,8 @@ Remote `unrealBridge.state(agent)`、`bind(agent, editorId)` 与 `unreal_state` 
 | `unreal_knowledge_status` | `projectHandle`、可选 UUID `jobId`；查看本地版本及任务状态 |
 | `unreal_knowledge_cancel` | `projectHandle`、UUID `jobId`；取消基础任务，保留旧版本 |
 | `unreal_knowledge_record` | `tool`、`arguments`、UUID `requestId`，按配置保存带来源的推断或经验；写入项目缓存并支持请求状态查询 |
+| `unreal_wiki_collect` | 按当前 UE 绑定收集 Wiki 证据。支持 `topics`、`focus`、工程相对 `sourcePaths`、已保存的 `assetPaths`，以及用于核对绑定的 `projectHandle` 和 `bindingVersion`。返回 `evidenceId`、证据编号和覆盖情况 |
+| `unreal_wiki_stage` | 使用 `evidenceId` 暂存 `pages`。每页含 `slug`、`topic`、`title`、Markdown `body`、`evidenceIds` 和可选 `aliases`。正文以 `[e1]` 等编号引用本轮证据。项目 Markdown 由设置页 `wikiPublish` 显式保存 |
 | `unreal_mcp_tools` | `{}`，列出当前 UE 实例注册的顶层 MCP 工具与参数 schema |
 | `unreal_mcp_toolsets` | `{}`，列出当前 UE 实例中的工具集 |
 | `unreal_mcp_describe` | `toolsetName`，可选 `query` 按工具名过滤、`includeSchema: false` 返回简短列表；返回短名 `name`、完整名 `fullName`、`toolsetName` 及可选参数 schema |

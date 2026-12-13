@@ -2,8 +2,8 @@
 
 - 来源：`https://github.com/ddd104/dsh-unreal-bridge`
 - 首次拆分提交：`b26bb673c3752c6e847b7405591edce0412dac87`（0.6.1）
-- 本次同步提交：`a7d70e88af394975ba4e10ad130e2101c383dc23`（DSH 0.6.5 / UE 0.5.5，2026-11-28 同步）
-- 目标：`https://github.com/ddd104/dsh-bridge-unreal`（0.6.5）
+- 本次同步至 `b6818f6d9804fa5e192d3b4a3b14793bd0beeb8a`（DSH 0.6.10 / UE 0.5.5，2026-12-13 核对）
+- 目标为 `https://github.com/ddd104/dsh-bridge-unreal`（0.6.10）
 - 运行时包名：保留 `dsh-unreal-bridge`；客户端模块、Remote namespace、插件行标识、缓存路径和 UE 通信协议保持兼容。
 
 迁入 `src/` 的完整 DSH 宿主与客户端、相关测试、协议和视觉说明、构建打包与发行包安装脚本、许可证和依赖锁文件。根目录提交无 sourcemap 的发行 JS，直接满足 DSH 的 GitHub / 本地目录安装入口。
@@ -24,4 +24,10 @@
 
 宿主 Node 要求同步为 `^22.23.5 || >=24.15.0`，锁文件仅更新根包引擎要求，保留目标依赖记录；CI 使用与插件自带运行时一致的 Node 24.15.0。新增知识库文档中的 UE 编译、真实联调和多运行时结果为原仓库记录，本次同步实际验收单独记入 `validation.md`。
 
-发布前运行 `npm ci`、`npm run check` 和 `npm run package:dsh`。实际 UE 连接和编辑器功能验收需要运行 UE 5.8 工程；包安装检查不能代替这些验收。
+2026-12-05 同步至 `b6818f6`，包括 DSH 设置页安装 UE 插件、全工程 Wiki 生成和增量缓存、UE 知识工具的 XLS 解析更新。保留源仓库已发布的 UE 下载清单。本仓库的 `package:ue` 只在 `dist/ue/` 生成本仓库的发布清单，切换下载地址前需先发布并验证对应的 ZIP。
+
+2026-12-13 复核同一提交，补齐根目录 `install-dsh.bat`、两端联合安装与卸载、旧 `AgentProjectGraph` 迁移，以及 6 个 DSH 运行时检查和 8 个 UE 联调脚本。安装入口复用本仓库的 DSH 发行包和 UE 发布文件清单。详见[安装说明](./dsh-release.md)和[验证记录](./validation.md)。
+
+2026-12-13 将 DSH 设置页的 UE 下载源切换到本仓库的公开 Release。宿主使用本仓库生成的 `ue-release.json`，不再依赖源仓库访问权限。包名和 UE 通信标识保持不变。
+
+发布前运行 `npm ci`、`npm run check` 和 `npm run package:dsh`。真实 UE 联调需要单独的 UE 5.8 临时工程。

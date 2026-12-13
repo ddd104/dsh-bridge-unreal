@@ -90,7 +90,7 @@ test('knowledge queries and writes use live timeout snapshots, and cache endpoin
   const cache=await f.remote.cacheStatus();
   assert.deepEqual(JSON.parse(JSON.stringify(cache)),cache);
   assert.equal(cache.visual.bytes,0);
-  for(const method of ['cacheStatus','cacheCleanup']){
+  for(const method of ['cacheStatus','cacheCleanup','uePluginStatus','uePluginInspect','uePluginDownload','uePluginInstall','uePluginCancel']){
     const descriptor=TYPERT.invocations.find(item=>item.method===method);
     assert.ok(descriptor);assert.equal(descriptor.scope,undefined);
     assert.equal(descriptor.parameters.some(item=>item.source==='lookup'),false);

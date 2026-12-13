@@ -13,7 +13,7 @@ const valuesOf = value => Object.fromEntries(FIELD_SPECS.map(field => [field.key
 const same = (left, right) => FIELD_SPECS.every(field => Object.is(left?.[field.key], right?.[field.key]));
 const initialDraft = state => ({values:valuesOf(state.value), baseline:valuesOf(state.value), revision:state.revision, reset:false});
 
-export function SettingsPage({view='page', form, renderCache:Cache, renderKnowledge:Knowledge}) {
+export function SettingsPage({view='page', form, renderCache:Cache, renderKnowledge:Knowledge, renderInstaller:Installer}) {
   const [tab,setTab]=useState('knowledge'),pageId=useId();
   const [draft, setDraft] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -84,7 +84,7 @@ export function SettingsPage({view='page', form, renderCache:Cache, renderKnowle
     ...FIELD_SPECS.filter(field=>field.group===group.key&&field.type==='boolean').map(fieldView),
     h('div',{className:'ub-grid'},...FIELD_SPECS.filter(field=>field.group===group.key&&field.type!=='boolean').map(fieldView)));
   const mainFields=['embeddingBaseUrl','embeddingModel','embeddingProvider'];
-  const tabs=[{key:'knowledge',label:'知识库',groups:['embedding','retrieval']},{key:'execution',label:'执行与权限',groups:['permissions','repair','budget','timeouts']},{key:'cache',label:'缓存',groups:['cache']}];
+  const tabs=[{key:'knowledge',label:'知识库',groups:['embedding','retrieval']},{key:'execution',label:'执行与权限',groups:['permissions','repair','budget','timeouts']},{key:'cache',label:'缓存',groups:['cache']},{key:'install',label:'UE 插件安装',groups:[]}];
   const tabKeyboard=event=>{
     const position=tabs.findIndex(item=>item.key===tab);
     const next=event.key==='ArrowRight'?(position+1)%tabs.length:event.key==='ArrowLeft'?(position+tabs.length-1)%tabs.length:event.key==='Home'?0:event.key==='End'?tabs.length-1:null;
@@ -95,7 +95,7 @@ export function SettingsPage({view='page', form, renderCache:Cache, renderKnowle
     h(SettingsStyles),
     h('div',{role:'tablist','aria-label':'设置分类',className:'ub-tabs'},...tabs.map(item=>h('button',{key:item.key,id:`${pageId}-tab-${item.key}`,type:'button',role:'tab',className:'ub-tab','aria-selected':tab===item.key,'aria-controls':`${pageId}-panel-${item.key}`,tabIndex:tab===item.key?0:-1,onKeyDown:tabKeyboard,onClick:()=>setTab(item.key)},item.label,
       FIELD_SPECS.some(field=>item.groups.includes(field.group)&&(errors[field.key]||!Object.is(draft.values[field.key],draft.baseline[field.key])))?h('span',{className:'ub-tab-mark','aria-label':'有待保存或无效设置'},'•'):null))),
-    h('form',{onSubmit:save,noValidate:true},
+    h('form',{onSubmit:save,noValidate:true,hidden:tab==='install'},
       h('div',{className:'ub-toolbar'},
         h('p',{role:'status',className:'ub-toolbar-status'},!state.writable?'当前配置不可写。':saving?'正在保存…':conflict?'配置已在其他窗口更新。当前草稿未覆盖，请取消草稿并读取最新设置。':dirty?'有未保存的设置。':'当前设置已同步。'),
         h('div',{className:'ub-actions'},
@@ -115,6 +115,7 @@ export function SettingsPage({view='page', form, renderCache:Cache, renderKnowle
       panel('execution',...SETTING_GROUPS.filter(group=>tabs[1].groups.includes(group.key)).map(groupView)),
       panel('cache',...SETTING_GROUPS.filter(group=>group.key==='cache').map(groupView),Cache?h(Cache):null),
       h('div',{style:{marginTop:20,display:'flex',justifyContent:'flex-end'}},h('button',{type:'button',disabled,onClick:restore,className:'ub-quiet',title:'将所有页签的设置恢复为默认草稿，保存后生效'},'恢复默认'))),
+    panel('install',tab==='install'?(Installer?h(Installer):h('p',{role:'status'},'安装服务连接后可下载并安装 UE 插件。')):null),
   );
 }
 
@@ -127,7 +128,7 @@ function useSnapshot(source) {
 }
 
 /** Global Settings does not supply the plugin manager's owner `form` prop. */
-export function SettingsSection({configForm, describe, renderCache, renderKnowledge}) {
+export function SettingsSection({configForm, describe, renderCache, renderKnowledge, renderInstaller}) {
   const state = useSnapshot(configForm);
   const mirror = useSnapshot(describe);
   const [retrying, setRetrying] = useState(false);
@@ -150,7 +151,7 @@ export function SettingsSection({configForm, describe, renderCache, renderKnowle
       h('button', {type:'button', disabled:retrying, onClick:retry, style:buttonStyle}, retrying?'正在重试…':'重新读取'),
     ) : null,
     !error || state.status !== 'loading'
-      ? h(SettingsPage, {form:{state,mutate}, renderCache,renderKnowledge})
+      ? h(SettingsPage, {form:{state,mutate}, renderCache,renderKnowledge,renderInstaller})
       : null,
   );
 }
@@ -160,7 +161,7 @@ export function registerSettingsClient(ctx, options={}) {
   const row = ctx.slots.inject('plugins.row.config', () =>
     ctx.slots.register({
       name:'plugins.row.config', key:SETTINGS_SLOT_KEY,
-      inject:()=>({renderCache:options.renderCache,...(options.renderKnowledge?{renderKnowledge:options.renderKnowledge}:{})}),
+      inject:()=>({renderCache:options.renderCache,...(options.renderKnowledge?{renderKnowledge:options.renderKnowledge}:{}),...(options.renderInstaller?{renderInstaller:options.renderInstaller}:{})}),
     }, SettingsPage));
   const section = ctx.inject(['configForms'], child => {
     const configForm = child.configForms.get(SETTINGS_NAMESPACE);
@@ -168,7 +169,7 @@ export function registerSettingsClient(ctx, options={}) {
     child.slots.inject('settings.section', () => child.slots.register({
       name:'settings.section', id:SETTINGS_NAMESPACE, order:60,
       label:()=>'Unreal Bridge',
-      inject:()=>({configForm,describe,renderCache:options.renderCache,...(options.renderKnowledge?{renderKnowledge:options.renderKnowledge}:{})}),
+      inject:()=>({configForm,describe,renderCache:options.renderCache,...(options.renderKnowledge?{renderKnowledge:options.renderKnowledge}:{}),...(options.renderInstaller?{renderInstaller:options.renderInstaller}:{})}),
     }, SettingsSection));
   });
   return async() => {row?.(); await section?.dispose();};

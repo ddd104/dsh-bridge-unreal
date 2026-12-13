@@ -1,9 +1,10 @@
 [CmdletBinding()]
 param(
-    [string]$PluginRoot = (Join-Path (Split-Path -Parent $PSScriptRoot) 'unreal\DSHUnrealBridge'),
+    [string]$PluginRoot,
     [switch]$RunTests
 )
 $ErrorActionPreference = 'Stop'
+if (-not $PluginRoot) { $PluginRoot = Join-Path $PSScriptRoot '../unreal/DSHUnrealBridge' }
 $PluginRoot = (Resolve-Path -LiteralPath $PluginRoot).Path
 $required = @(
     'Runtime/Win64/node.exe',
@@ -33,7 +34,11 @@ if ($missing.Count -gt 0) {
 }
 $nodePath = Join-Path $PluginRoot 'Runtime/Win64/node.exe'
 $expectedHash = '3331e1ffe19874215472217c5e94f5a0c6d8e18c4ac7111d3937aa0ad5e9b4a5'
-if ((Get-FileHash -LiteralPath $nodePath -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expectedHash) {
+$runtimeStream = [IO.File]::OpenRead($nodePath)
+$runtimeHasher = [Security.Cryptography.SHA256]::Create()
+try { $runtimeHash = [BitConverter]::ToString($runtimeHasher.ComputeHash($runtimeStream)).Replace('-','').ToLowerInvariant() }
+finally { $runtimeStream.Dispose(); $runtimeHasher.Dispose() }
+if ($runtimeHash -ne $expectedHash) {
     throw 'Bundled Node runtime does not match the pinned Node.js 24.15.0 release.'
 }
 $version = & $nodePath --version

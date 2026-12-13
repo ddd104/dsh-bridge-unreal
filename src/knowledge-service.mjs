@@ -23,7 +23,7 @@ export class KnowledgeService {
   }
   async projects(agent,signal){
     const projects=agent?await this.resolver.discover(agent,signal):await this.resolver.known(signal);
-    return {capability:'dsh_local_knowledge_v1',documentCapability:'dsh_document_chunks_v2',snapshotCapability:'dsh_published_snapshots_v1',projects:await Promise.all(projects.map(async project=>({...project,knowledgeRoot:projectKnowledgeRoot(project),cacheRoot:this.jobs.rootFor(project),
+    return {capability:'dsh_local_knowledge_v1',documentCapability:'dsh_document_chunks_v2',snapshotCapability:'dsh_published_snapshots_v1',wikiCapability:'dsh_wiki_drafts_v1',projects:await Promise.all(projects.map(async project=>({...project,knowledgeRoot:projectKnowledgeRoot(project),cacheRoot:this.jobs.rootFor(project),
       editors:this.bridge.list().filter(editor=>samePath(editor.projectPath,project.projectFile)).map(editor=>({editorId:editor.editorId,projectPath:editor.projectPath})),
       snapshotStatus:await this.snapshots.status(project)}))),requiresSelection:projects.length!==1};
   }

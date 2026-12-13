@@ -4,6 +4,7 @@ import {registerVisualToolviews} from './visual-client.mjs';
 import {registerSettingsClient} from './settings-client.mjs';
 import {ExecutionStatus} from './execution-client.mjs';
 import {CachePanel} from './cache-client.mjs';
+import {UeInstallPanel} from './ue-install-client.mjs';
 import {EmbeddingPanel} from './embedding-client.mjs';
 import {DockDisclosure} from './dock-disclosure.mjs';
 
@@ -179,9 +180,14 @@ export async function apply(ctx) {
     const boundAccess=useMemo(()=>access?.embedding.forSession(sessionId),[access,sessionId]);
     return boundAccess?h(EmbeddingPanel,{key:sessionId??'unbound',access:boundAccess,...props}):h('p',{role:'status'},'知识服务连接后可保存 API Key、测试连接和管理索引。');
   };
+  const SettingsInstaller=()=>{
+    const access=useSyncExternalStore(subscribeCache,cacheSnapshot,cacheSnapshot);
+    const picker=globalThis.__DSH_DIRECTORY_PICKER__;
+    return access?h(UeInstallPanel,{access:access.installer,...(typeof picker?.pick==='function'?{pickDirectory:()=>picker.pick()}: {})}):h('p',{role:'status'},'正在连接 UE 插件安装服务…');
+  };
   // Settings belong to the global shell and must remain discoverable without
   // an editor connection or the optional bridge Remote namespace.
-  registerSettingsClient(ctx,{renderCache:SettingsCache,renderKnowledge:SettingsKnowledge});
+  registerSettingsClient(ctx,{renderCache:SettingsCache,renderKnowledge:SettingsKnowledge,renderInstaller:SettingsInstaller});
   await ctx.remote.$mount(TYPERT_REMOTE);
   registerVisualToolviews(ctx);
   ctx.inject(['remote.unrealBridge'],child=>{
@@ -189,13 +195,15 @@ export async function apply(ctx) {
     const unwrap=async promise=>{const result=await promise;if(!result.ok)throw remoteError(result.error);return result.value;};
     const readCache=()=>unwrap(child.remote.unrealBridge.cacheStatus());
     const cleanupCache=options=>unwrap(child.remote.unrealBridge.cacheCleanup(options));
-    const call=(method,options)=>unwrap(child.remote.unrealBridge[method](options));
+    const call=(method,options)=>unwrap(options===undefined?child.remote.unrealBridge[method]():child.remote.unrealBridge[method](options));
     const using=(sessionId,call)=>child.sessions.using(sessionId,{source:'unrealBridge'},async reference=>{const state=reference.binding.session.getSnapshot();if(state.openState!=='open')throw state.openError??new Error('对话尚未就绪');const result=await call();if(!result.ok)throw remoteError(result.error);return result.value;});
-    const access={read:readCache,cleanup:cleanupCache,embedding:{
+    const access={read:readCache,cleanup:cleanupCache,installer:Object.fromEntries([['status','uePluginStatus'],['inspect','uePluginInspect'],['download','uePluginDownload'],['install','uePluginInstall'],['cancel','uePluginCancel']].map(([key,method])=>[key,options=>call(method,options)])),embedding:{
       forSession:sessionId=>({
         context:async()=>sessionId?using(sessionId,()=>child.remote.unrealBridge.knowledgeContext(sessionId)):
           {project:null,reason:'请先打开对话，并在 Unreal Editor 面板绑定 UE 项目。',embedding:await call('embeddingStatus',{})},
         setCredential:options=>call('embeddingSetCredential',options),removeCredential:options=>call('embeddingRemoveCredential',options),test:options=>call('embeddingTest',options),
+        ...Object.fromEntries(['wikiModels','wikiGenerate','wikiStatus','wikiCancel','wikiReview','wikiPublish'].map(method=>[method,options=>
+          using(sessionId,()=>child.remote.unrealBridge[method](sessionId,options))])),
         ...Object.fromEntries(['build','cancel','resume','baseBuild','baseCancel'].map(action=>[action,options=>{
           if(!sessionId)throw new Error('请先打开绑定 UE 的对话。');
           return using(sessionId,()=>child.remote.unrealBridge.knowledgeAction(sessionId,{...options,action}));

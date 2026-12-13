@@ -1,4 +1,4 @@
-// node_modules/@e965/xlsx/xlsx.mjs
+// unreal/DSHUnrealBridge/Tools/node_modules/@e965/xlsx/xlsx.mjs
 /*! xlsx.js (C) 2013-present SheetJS -- http://sheetjs.com */
 var XLSX = {};
 XLSX.version = "0.20.3";
@@ -26844,8 +26844,8 @@ var utils = {
 };
 var version = XLSX.version;
 
-// ProjectMemorySystem/dist/src/sources/xlsParser.js
-function parseXls(content) {
+// unreal/DSHUnrealBridge/Tools/ProjectMemorySystem/dist/src/sources/xlsParser.js
+function parseXls(content, options = {}) {
   const workbook = readSync(content, {
     type: "buffer",
     bookVBA: false,
@@ -26853,7 +26853,7 @@ function parseXls(content) {
     cellHTML: false,
     cellStyles: false,
     dense: false,
-    WTF: true
+    WTF: options.strict !== false
   });
   const lines = [];
   const blocks = [];

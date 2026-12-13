@@ -1,0 +1,16 @@
+{
+    "schemaVersion":  1,
+    "pluginName":  "DSHUnrealBridge",
+    "version":  "0.5.5",
+    "platform":  "win32",
+    "arch":  "x64",
+    "kind":  "source",
+    "visibility":  "public",
+    "testedEngine":  "5.8",
+    "fileName":  "DSHUnrealBridge-0.5.5-Win64-source.zip",
+    "size":  37362514,
+    "unpackedSize":  100936871,
+    "fileCount":  162,
+    "sha256":  "8448c08e955fb6c8b3c92064f5a6f30732323e273a7c1be488449eee257c20b8",
+    "url":  "https://github.com/ddd104/dsh-bridge-unreal/releases/download/ue-v0.5.5/DSHUnrealBridge-0.5.5-Win64-source.zip"
+}

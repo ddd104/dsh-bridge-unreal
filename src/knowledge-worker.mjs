@@ -7,6 +7,8 @@ import {createKnowledgeCore} from '../unreal/DSHUnrealBridge/Tools/knowledge-cor
 import defaultConfig from '../unreal/DSHUnrealBridge/Config/Knowledge/ProjectMemory.project.json' with {type:'json'};
 import {finalizeRetrieval} from './knowledge-retrieval-worker.mjs';
 import {importSnapshot,querySnapshot,associateSnapshot} from './snapshot-store.mjs';
+import {collectWikiAssets,verifyWikiAssets} from './wiki-evidence.mjs';
+import {collectArchitectureEvidence,verifyArchitectureEvidence} from './wiki-architecture-evidence.mjs';
 
 const hash=value=>createHash('sha256').update(value).digest('hex');
 try{
@@ -15,6 +17,14 @@ try{
     throw Object.assign(new Error('Project identity changed; rediscover the workspace.'),{code:'PROJECT_CHANGED'});
   if(request.tool==='snapshot_import_internal'||request.tool==='snapshot_query_internal'){
     const result=request.tool==='snapshot_import_internal'?await importSnapshot({project,...request.arguments}):await querySnapshot({project,...request.arguments});
+    parentPort.postMessage({response:{isError:false,result}});
+  }else if(request.tool==='wiki_architecture_collect_internal'||request.tool==='wiki_architecture_verify_internal'){
+    const run=request.tool==='wiki_architecture_collect_internal'?collectArchitectureEvidence:verifyArchitectureEvidence;
+    const result=await run({project,...request.arguments,onProgress:progress=>parentPort.postMessage({progress})});
+    parentPort.postMessage({response:{isError:false,result}});
+  }else if(request.tool==='wiki_asset_collect_internal'||request.tool==='wiki_asset_verify_internal'){
+    const run=request.tool==='wiki_asset_collect_internal'?collectWikiAssets:verifyWikiAssets;
+    const result=await run({project,...request.arguments});
     parentPort.postMessage({response:{isError:false,result}});
   }else{
   const configPath=path.join(cache,'ProjectMemory.project.json');

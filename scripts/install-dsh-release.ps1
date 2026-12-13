@@ -23,12 +23,20 @@ foreach ($name in @('package.json','pnpm-lock.yaml','cordis.patch.yml','pnpm-wor
     $file = Join-Path $profileRoot $name
     if (Test-Path -LiteralPath $file) { Copy-Item -LiteralPath $file -Destination (Join-Path $backup $name) }
 }
-$archiveHash = (Get-FileHash -LiteralPath $Archive -Algorithm SHA256).Hash.ToLowerInvariant()
+# A .bat or Node launcher can pass PowerShell 7's module path to Windows
+# PowerShell, hiding its Get-FileHash function. Use the same SHA256 as the UE packager.
+function Get-DshArchiveHash([string]$Path) {
+    $stream = [IO.File]::OpenRead($Path)
+    $hasher = [Security.Cryptography.SHA256]::Create()
+    try { [BitConverter]::ToString($hasher.ComputeHash($stream)).Replace('-', '').ToLowerInvariant() }
+    finally { $stream.Dispose(); $hasher.Dispose() }
+}
+$archiveHash = Get-DshArchiveHash $Archive
 $archiveStore = Join-Path $profileRoot '.plugin-manager\dsh-unreal-bridge-archives'
 New-Item -ItemType Directory -Path $archiveStore -Force | Out-Null
 $stagedArchive = Join-Path $archiveStore ("dsh-unreal-bridge-$archiveHash.tgz")
 if (-not (Test-Path -LiteralPath $stagedArchive)) { Copy-Item -LiteralPath $Archive -Destination $stagedArchive }
-if ((Get-FileHash -LiteralPath $stagedArchive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $archiveHash) { throw 'Stored archive checksum mismatch.' }
+if ((Get-DshArchiveHash $stagedArchive) -ne $archiveHash) { throw 'Stored archive checksum mismatch.' }
 & $DshCli plugin --profile $Profile add ("file:" + $stagedArchive) --ignore-scripts
 if ($LASTEXITCODE -ne 0) { throw "DSH installation failed. Config backup: $backup" }
 Write-Output "Installed DSH profile: $Profile"

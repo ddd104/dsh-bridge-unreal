@@ -1,25 +1,50 @@
+# Dependencies, test runs and local caches
 node_modules/
 .test-state/
+.cache/
+coverage/
+.nyc_output/
+__pycache__/
+*.pyc
+*.tsbuildinfo
+
+# Only the root dist is disposable. Git installs use lib/*.js and UE Tools/*/dist/.
+/dist/
+*.tgz
+/DSHUnrealBridge-*.zip
+/DSHUnrealBridge-*.zip.sha256
+/lib/*.map
+
+# Local settings and bridge session data
 *.log
 .env
 .env.*
 !.env.example
 bridge.json
 audit*.jsonl
-lib/*.map
-unreal/**/Binaries/
-unreal/**/Intermediate/
-unreal/**/Saved/
-unreal/**/DerivedDataCache/
-unreal/**/Cache/
-unreal/**/Runtime/
-# Ship the pinned runtime and compiled knowledge tools with the UE plugin.
-!unreal/DSHUnrealBridge/Runtime/
-unreal/DSHUnrealBridge/Runtime/*
-!unreal/DSHUnrealBridge/Runtime/Win64/
-unreal/DSHUnrealBridge/Runtime/Win64/*
-!unreal/DSHUnrealBridge/Runtime/Win64/node.exe
-!unreal/DSHUnrealBridge/Tools/ProjectGraph/dist/
-!unreal/DSHUnrealBridge/Tools/ProjectMemorySystem/dist/
+
+# Unreal build output and generated project data
+/unreal/**/Binaries/
+/unreal/**/Intermediate/
+/unreal/**/Saved/
+/unreal/**/DerivedDataCache/
+/unreal/**/Cache/
+/unreal/**/*.sln
 *.pdb
+
+# Ship only the pinned Node executable from the plugin runtime.
+/unreal/*/Runtime/*
+!/unreal/DSHUnrealBridge/Runtime/Win64/
+/unreal/DSHUnrealBridge/Runtime/Win64/*
+!/unreal/DSHUnrealBridge/Runtime/Win64/node.exe
+
+# IDE and OS files
 .vs/
+.vscode/
+.idea/
+*.suo
+*.user
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db

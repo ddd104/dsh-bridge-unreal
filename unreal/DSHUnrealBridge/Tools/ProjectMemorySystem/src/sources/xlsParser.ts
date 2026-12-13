@@ -1,7 +1,7 @@
 import * as XLSX from "@e965/xlsx";
 import type { SourceBlock } from "../types/memoryTypes.js";
 
-export function parseXls(content: Buffer): { text: string; sheetNames: string[]; blocks: SourceBlock[] } {
+export function parseXls(content: Buffer, options: { strict?: boolean } = {}): { text: string; sheetNames: string[]; blocks: SourceBlock[] } {
   const workbook = XLSX.read(content, {
     type: "buffer",
     bookVBA: false,
@@ -9,7 +9,7 @@ export function parseXls(content: Buffer): { text: string; sheetNames: string[];
     cellHTML: false,
     cellStyles: false,
     dense: false,
-    WTF: true
+    WTF: options.strict !== false
   });
   const lines: string[] = [];
   const blocks: SourceBlock[] = [];
